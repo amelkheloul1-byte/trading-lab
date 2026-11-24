@@ -30,7 +30,9 @@ Projet d'**apprentissage du trading algorithmique en Python**.
 - `test_2000.py` : MM10/MM100 vs buy & hold sur SPY, QQQ, DIA, EWJ depuis 2000, portefeuille des 4 et découpage par sous-périodes (2000-02, 2003-07, 2008-09, 2010-19, 2020+). Cache dans `donnees_2000/`.
 - `alpaca_test.py` : connexion Alpaca PAPER en lecture seule (solde, pouvoir d'achat, positions, dernier prix SPY). Ne passe aucun ordre.
 - `bot_spy.py` : bot quotidien MM10/MM100 (règle d'état) sur SPY, Alpaca PAPER. `--simulation` par défaut (aucun ordre), `--reel` passe l'ordre sur le compte paper. Ne décide que sur des journées terminées, ne passe aucun ordre en cas d'erreur ou si un ordre SPY est déjà en attente. Chaque exécution est notée dans `journal.csv`. Ne lancer `--reel` que si l'utilisatrice le demande.
-- `lancer_bot.bat` : lance `bot_spy.py --reel` (paper) et ajoute la sortie à `bot_log.txt`. Appelé par la tâche planifiée Windows **`BotSPY_paper`** (lundi-vendredi 22 h 30, rattrapage au redémarrage si l'heure a été manquée, limite de 10 min). Désactiver : `Disable-ScheduledTask -TaskName "BotSPY_paper"`.
+- `lancer_bot.bat` : lance `bot_spy.py --reel` (paper) et ajoute la sortie à `bot_log.txt`. Appelé par la tâche planifiée Windows **`BotSPY_paper`**, **désactivée depuis le 24/11/2026** (remplacée par GitHub Actions). Réactiver : `Enable-ScheduledTask -TaskName "BotSPY_paper"` (seulement si le workflow GitHub est désactivé, sinon doublons).
+- `.github/workflows/bot.yml` : lance `bot_spy.py --reel` (paper) sur GitHub Actions du lundi au vendredi à 21 h 30 UTC (+ bouton manuel `workflow_dispatch`), puis commit et pousse `journal.csv`. Dépôt **privé** `trading-lab`, clés dans les secrets du dépôt (`ALPACA_API_KEY`, `ALPACA_SECRET_KEY`). Faire `git pull` avant de travailler en local, car le workflow pousse le journal chaque soir.
+- `requirements.txt` : bibliothèques et versions du projet.
 - `hors_echantillon.py` : test hors échantillon. Choix de la meilleure combinaison sur 2020-2023, puis application sans modification sur 2024 → aujourd'hui, comparée au buy & hold.
 
 ## Lancer un script
