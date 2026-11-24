@@ -1,0 +1,13 @@
+# Fichier des cles secretes : ne doit JAMAIS etre partage ni envoye sur GitHub
+.env
+
+# Fichiers temporaires de Python
+__pycache__/
+
+# Journal technique du lanceur Windows (lancer_bot.bat) : propre a cet ordinateur
+bot_log.txt
+
+# Dossiers de cache des cours telecharges (se recreent tout seuls au lancement des scripts)
+donnees_actifs/
+donnees_2015/
+donnees_2000/

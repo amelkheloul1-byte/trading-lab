@@ -1,0 +1,61 @@
+# Lance bot_spy.py chaque soir de semaine sur un ordinateur de GitHub (compte Alpaca PAPER, argent fictif).
+name: Bot SPY (paper)
+
+on:
+  # Lancement automatique : minute 30, heure 21 (UTC), du lundi (1) au vendredi (5)
+  # = 22 h 30 a Paris en hiver, 23 h 30 en ete. Toujours apres la cloture de New York.
+  # Attention : GitHub peut demarrer avec quelques minutes (parfois 30+) de retard.
+  schedule:
+    - cron: "30 21 * * 1-5"
+  # Bouton "Run workflow" dans l'onglet Actions, pour lancer a la main
+  workflow_dispatch:
+
+# Le workflow a le droit d'ecrire dans le depot (pour pousser journal.csv)
+permissions:
+  contents: write
+
+# Jamais deux executions du bot en meme temps
+concurrency:
+  group: bot-spy
+  cancel-in-progress: false
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: Europe/Paris   # pour que l'heure notee dans journal.csv soit l'heure de Paris
+    steps:
+      - name: Recuperer le code du depot
+        uses: actions/checkout@v5
+
+      - name: Installer Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Installer les dependances
+        run: pip install -r requirements.txt
+
+      - name: Lancer le bot (compte PAPER)
+        env:
+          # Les cles viennent des secrets du depot : GitHub les masque dans les logs
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: python bot_spy.py --reel
+
+      # "always()" : on garde la ligne du journal meme si le bot a signale une erreur
+      - name: Enregistrer journal.csv dans le depot
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add journal.csv
+          if git diff --cached --quiet; then
+            echo "Journal inchange, rien a enregistrer"
+          else
+            git commit -m "Journal du bot : $(date '+%Y-%m-%d %H:%M')"
+            git pull --rebase
+            git push
+          fi

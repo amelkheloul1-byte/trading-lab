@@ -1,0 +1,7 @@
+# Bibliotheques Python du projet (installer avec : pip install -r requirements.txt)
+# Versions figees = les memes que sur l'ordinateur, pour que GitHub obtienne le meme resultat.
+pandas==3.1.1
+yfinance==1.8.0
+matplotlib==3.11.2
+python-dotenv==1.2.4
+alpaca-py==0.45.0
