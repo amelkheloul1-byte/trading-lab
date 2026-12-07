@@ -7,6 +7,10 @@ on:
   # Attention : GitHub peut demarrer avec quelques minutes (parfois 30+) de retard.
   schedule:
     - cron: "30 21 * * 1-5"
+    # Rattrapage : 02h17 UTC du mardi au samedi = la nuit qui suit chaque seance (lundi -> vendredi).
+    # Si le lancement du soir a deja fait le travail, celui-ci ne fait rien
+    # (position deja bonne, ou ordre deja en attente). Minute 17 : heure moins chargee chez GitHub.
+    - cron: "17 2 * * 2-6"
   # Bouton "Run workflow" dans l'onglet Actions, pour lancer a la main
   workflow_dispatch:
 

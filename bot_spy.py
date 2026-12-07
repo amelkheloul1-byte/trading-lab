@@ -145,6 +145,15 @@ def executer(mode_reel):
                                        time_in_force=TimeInForce.DAY)
             ligne["decision"] = f"VENTE de {quantite_detenue:g} {SYMBOLE} (toute la position)"
 
+        # Securite horaire : GitHub Actions demarre parfois avec plusieurs heures de retard,
+        # jusqu'en pleine seance. On redemande l'heure a Alpaca juste avant l'ordre :
+        # si la Bourse est ouverte, on n'envoie rien. Le lancement suivant (soir ou 02h17 UTC)
+        # refera le calcul et passera l'ordre, execute a l'ouverture du lendemain comme dans le backtest.
+        if client.get_clock().is_open:
+            ligne["details"] = f"ordre prevu : {ligne['decision']}"
+            ligne["decision"] = "rien (marche ouvert, ordre reporte)"
+            return ligne
+
         if not mode_reel:
             ligne["details"] = "simulation : aucun ordre envoye"
             return ligne
