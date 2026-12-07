@@ -69,6 +69,22 @@ Stratégie MM10/MM100 comparée au buy & hold, frais inclus. Données arrêtées
 ![MM10/MM100 contre buy & hold depuis 2000 sur SPY, QQQ, DIA, EWJ](images/test_depuis_2000.png)
 *Depuis 2000 : la stratégie (bleu) évite les krachs (zones grises) mais prend du retard pendant les longues phases de hausse.*
 
+### Deuxième stratégie : dual momentum mensuel (2004 → 2026)
+
+Règle : le dernier jour de bourse de chaque mois, on compare le rendement sur 12 mois de SPY (actions US), EFA (actions hors US) et SHY (quasi-cash). On investit tout dans le meilleur de SPY/EFA s'il fait mieux que SHY, sinon dans AGG (obligations). L'ordre est exécuté à l'ouverture du lendemain, avec des frais de 0,1 % par ordre. Comparaison avec le buy & hold SPY et un portefeuille 60 % SPY / 40 % AGG rééquilibré chaque année (`momentum.py`, données arrêtées au 04/12/2026).
+
+| Période | Rdt/an dual momentum | Rdt/an B&H SPY | Rdt/an 60/40 | Chute max dual momentum | Chute max B&H SPY | Chute max 60/40 | Sharpe dual momentum | Sharpe B&H SPY | Sharpe 60/40 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2004-2009 | **11,8 %** | 2,0 % | 3,7 % | **−23 %** | −55 % | −34 % | **0,86** | 0,20 | 0,36 |
+| 2010-2019 | 4,9 % | **13,3 %** | 9,6 % | −22 % | −19 % | **−12 %** | 0,40 | 0,92 | **1,11** |
+| 2020 → 2026 | 6,9 % | **14,0 %** | 8,7 % | −34 % | −34 % | **−21 %** | 0,45 | **0,75** | 0,73 |
+| **2004 → 2026** | 7,4 % | **10,5 %** | 7,8 % | −35 % | −55 % | **−34 %** | 0,53 | 0,63 | **0,75** |
+
+**Conclusion : le simple 60/40 fait mieux.** Le dual momentum brille en 2004-2009, quand il évite la crise de 2008 en passant en obligations. En revanche, il est battu dans les deux sous-périodes suivantes. Sur l'ensemble de la période, le 60/40 obtient un rendement proche, une chute maximale équivalente et un meilleur Sharpe, sans aucune règle de décision. L'avantage du dual momentum dépend donc d'une seule période. Depuis 2010, ses changements fréquents (43 au total) lui font acheter et vendre trop tard, et son signal mensuel est trop lent pour éviter un krach rapide comme celui du Covid en 2020.
+
+![Dual momentum contre buy & hold SPY et 60/40 depuis 2004](images/dual_momentum.png)
+*En haut : capital des trois stratégies (échelle log). En bas : actif détenu par le dual momentum (SPY, EFA ou AGG).*
+
 ---
 
 ## 3. Architecture du bot de paper trading
@@ -124,6 +140,7 @@ flowchart LR
 | `multi_actifs.py` | 5 actifs depuis 2020, Sharpe et Calmar |
 | `multi_actifs_2015.py` | 25 actifs depuis 2015, bilan par famille et portefeuille global |
 | `test_2000.py` | 4 ETF depuis 2000, découpage en sous-périodes de marché |
+| `momentum.py` | dual momentum mensuel (SPY / EFA / SHY → AGG) depuis 2004, comparé au buy & hold et au 60/40 |
 | `bot_spy.py` | bot quotidien MM10/MM100 sur SPY (Alpaca paper) |
 | `.github/workflows/bot.yml` | planification du bot sur GitHub Actions |
 
@@ -140,6 +157,7 @@ python backtest.py           # 9 combinaisons de moyennes mobiles sur BTC-USD
 python hors_echantillon.py   # test hors échantillon
 python multi_actifs_2015.py  # 25 actifs depuis 2015
 python test_2000.py          # 4 ETF depuis 2000
+python momentum.py           # dual momentum depuis 2004
 
 # Bot (nécessite un compte Alpaca paper et ses clés dans un fichier .env local)
 python bot_spy.py            # simulation : affiche la décision, aucun ordre
